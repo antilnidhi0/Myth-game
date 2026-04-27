@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Truth Courtroom — Science Tribunal Court No. 7</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#1B2A4A;--gold:#C9A84C;--warm-bg:#F5ECD7;--evidence-bg:#1A1A2E;
+  --win-green:#1E6B3C;--lose-red:#B22222;--neutral-yellow:#D4A017;
+  --card-white:#FAFAFA;--card-dark:#2C3E50;--text-dark:#1A1A1A;
+  --card-strong:#1E6B3C;--card-data:#1B5E9B;--card-herring:#D4A017;--card-emotional:#B22222;
+}
+body{font-family:'Lato',sans-serif;background:var(--warm-bg);color:var(--text-dark);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:'Playfair Display',serif}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;animation:fadeIn 0.4s ease}
+.screen.active{display:flex;flex-direction:column}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEADER */
+.tribunal-header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:3px solid var(--gold)}
+.tribunal-title{font-family:'Playfair Display',serif;font-size:18px;letter-spacing:1px}
+.header-stats{display:flex;align-items:center;gap:16px;font-size:13px}
+.pts-badge{background:var(--gold);color:var(--navy);padding:4px 12px;border-radius:20px;font-weight:700;font-size:14px}
+.vault-btn{background:transparent;border:1px solid rgba(255,255,255,0.4);color:#fff;padding:4px 12px;border-radius:20px;cursor:pointer;font-size:12px;font-family:'Lato',sans-serif;transition:all 0.2s}
+.vault-btn:hover{background:rgba(255,255,255,0.1)}
+.safe-read-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:rgba(255,255,255,0.7)}
+.toggle-switch{width:32px;height:18px;background:rgba(255,255,255,0.2);border-radius:9px;position:relative;transition:background 0.2s}
+.toggle-switch.on{background:var(--gold)}
+.toggle-switch::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left 0.2s}
+.toggle-switch.on::after{left:16px}
+
+/* ONBOARDING */
+#screen-onboard{background:linear-gradient(160deg,var(--navy) 0%,#2a3d5e 60%,#1a2a3a 100%);align-items:center;justify-content:center;text-align:center;color:#fff;padding:40px 20px}
+.court-crest{width:120px;height:120px;margin:0 auto 24px;position:relative}
+.crest-circle{width:120px;height:120px;border-radius:50%;background:rgba(201,168,76,0.15);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:52px}
+.onboard-title{font-family:'Playfair Display',serif;font-size:42px;color:var(--gold);margin-bottom:8px;line-height:1.1}
+.onboard-subtitle{font-size:16px;color:rgba(255,255,255,0.7);margin-bottom:32px;max-width:500px}
+.court-number{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:4px}
+.judge-speech{background:rgba(255,255,255,0.08);border:1px solid rgba(201,168,76,0.3);border-radius:12px;padding:24px;max-width:500px;margin:24px auto;font-style:italic;font-size:16px;line-height:1.7;color:rgba(255,255,255,0.9)}
+.judge-label{font-size:12px;color:var(--gold);font-style:normal;font-weight:700;letter-spacing:2px;margin-bottom:8px;display:block}
+.name-input{background:rgba(255,255,255,0.1);border:1px solid rgba(201,168,76,0.5);border-radius:8px;padding:10px 16px;color:#fff;font-size:16px;font-family:'Lato',sans-serif;width:280px;text-align:center;margin:8px 0}
+.name-input::placeholder{color:rgba(255,255,255,0.4)}
+.btn-primary{background:var(--gold);color:var(--navy);padding:14px 36px;border:none;border-radius:30px;font-size:16px;font-weight:700;font-family:'Lato',sans-serif;cursor:pointer;transition:all 0.2s;margin-top:16px;letter-spacing:1px}
+.btn-primary:hover{background:#e0ba5a;transform:translateY(-2px)}
+.btn-secondary{background:transparent;color:var(--gold);padding:10px 24px;border:1px solid var(--gold);border-radius:30px;font-size:14px;font-family:'Lato',sans-serif;cursor:pointer;transition:all 0.2s;margin-top:8px}
+.btn-secondary:hover{background:rgba(201,168,76,0.1)}
+
+/* CASES OVERVIEW */
+#screen-cases{background:var(--warm-bg)}
+.cases-body{padding:24px;max-width:900px;margin:0 auto;flex:1}
+.stage-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--navy);margin:24px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--gold)}
+.cases-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px}
+.case-card{background:#fff;border-radius:12px;padding:16px;cursor:pointer;transition:all 0.2s;border:2px solid transparent;position:relative;overflow:hidden}
+.case-card.unlocked{border-color:var(--navy);box-shadow:0 2px 8px rgba(27,42,74,0.1)}
+.case-card.unlocked:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(27,42,74,0.15);border-color:var(--gold)}
+.case-card.won{border-color:var(--win-green);background:#f0f7f3}
+.case-card.locked{opacity:0.5;cursor:not-allowed;border-color:#ddd}
+.case-num{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;font-weight:700}
+.case-title{font-family:'Playfair Display',serif;font-size:14px;color:var(--navy);line-height:1.4}
+.case-status{position:absolute;top:12px;right:12px;font-size:18px}
+.case-pts{font-size:12px;color:#888;margin-top:8px}
+
+/* COURTROOM */
+#screen-courtroom{background:var(--warm-bg);flex:1}
+.courtroom-body{max-width:900px;margin:0 auto;padding:24px}
+.courtroom-stage{background:#fff;border-radius:16px;border:2px solid var(--navy);overflow:hidden;margin-bottom:20px}
+.judge-bench{background:var(--navy);padding:20px 24px;display:flex;align-items:center;gap:16px;color:#fff}
+.judge-avatar{width:56px;height:56px;border-radius:50%;background:rgba(201,168,76,0.2);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.judge-speech-bubble{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:12px 16px;font-style:italic;font-size:15px;line-height:1.6;flex:1}
+.judge-name{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:2px;margin-bottom:4px;font-style:normal}
+.courtroom-main{display:grid;grid-template-columns:1fr 2fr 1fr;gap:0;min-height:280px}
+.character-col{padding:20px 16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.char-avatar{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:8px;transition:transform 0.5s;border:3px solid transparent}
+.char-avatar.prosecutor{background:rgba(178,34,34,0.1);border-color:rgba(178,34,34,0.3)}
+.char-avatar.arya{background:rgba(27,42,74,0.1);border-color:rgba(27,42,74,0.3)}
+.char-name{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#666}
+.char-role{font-size:11px;color:#aaa}
+.myth-display{padding:24px;display:flex;align-items:center}
+.myth-bubble{background:#fff7f7;border:2px solid rgba(178,34,34,0.2);border-radius:12px;padding:20px;position:relative}
+.myth-label{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--lose-red);margin-bottom:8px;text-transform:uppercase}
+.myth-text{font-family:'Playfair Display',serif;font-size:17px;line-height:1.5;color:var(--navy);font-style:italic}
+.myth-char-name{font-size:12px;color:#888;margin-top:8px}
+.courtroom-footer{padding:20px 24px;display:flex;justify-content:center;border-top:1px solid #eee}
+.attempt-indicator{position:absolute;top:20px;right:20px;font-size:13px;color:#888;background:#f5f5f5;padding:4px 12px;border-radius:20px}
+
+/* EVIDENCE ROOM */
+#screen-evidence{background:var(--evidence-bg);flex:1;color:#fff}
+.evidence-body{max-width:800px;margin:0 auto;padding:24px}
+.evidence-header{text-align:center;margin-bottom:24px}
+.evidence-title{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold);margin-bottom:8px}
+.evidence-rule{font-size:14px;color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.05);padding:8px 20px;border-radius:20px;display:inline-block}
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+.evidence-card{height:200px;cursor:pointer;perspective:1000px;position:relative}
+.card-inner{width:100%;height:100%;transition:transform 0.5s;transform-style:preserve-3d;position:relative}
+.evidence-card.flipped .card-inner{transform:rotateY(180deg)}
+.card-front,.card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:12px;padding:16px;display:flex;flex-direction:column}
+.card-back{background:var(--card-dark);border:2px solid rgba(255,255,255,0.1);align-items:center;justify-content:center;color:rgba(255,255,255,0.4);font-size:13px;gap:8px}
+.card-back-num{font-family:'Playfair Display',serif;font-size:36px;color:rgba(255,255,255,0.2)}
+.card-back-hint{font-size:12px;color:rgba(255,255,255,0.3)}
+.card-front{background:var(--card-white);border:3px solid #ccc;transform:rotateY(180deg);color:var(--text-dark)}
+.card-type-tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:4px;margin-bottom:8px;width:fit-content}
+.card-text{font-size:12px;line-height:1.5;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-clamp:6;-webkit-box-orient:vertical}
+.card-select-btn{margin-top:8px;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;font-family:'Lato',sans-serif;transition:all 0.15s}
+.evidence-card.selected .card-front{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.4)}
+.evidence-card.selected .card-inner{animation:selectedPulse 0.3s ease}
+@keyframes selectedPulse{0%{transform:rotateY(180deg) scale(1)}50%{transform:rotateY(180deg) scale(1.04)}100%{transform:rotateY(180deg) scale(1)}}
+.selection-bar{background:rgba(255,255,255,0.05);border-radius:12px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.selection-count{font-size:15px;color:rgba(255,255,255,0.7)}
+.selection-count span{color:var(--gold);font-weight:700;font-size:20px}
+.btn-to-court{background:var(--gold);color:var(--navy);padding:12px 32px;border:none;border-radius:30px;font-size:15px;font-weight:700;font-family:'Lato',sans-serif;cursor:pointer;transition:all 0.2s;opacity:0.4;pointer-events:none}
+.btn-to-court.active{opacity:1;pointer-events:all}
+.btn-to-court.active:hover{background:#e0ba5a;transform:translateY(-2px)}
+
+/* TYPE STYLES */
+.type-STRONG{border-color:var(--card-strong)!important}
+.type-STRONG .card-type-tag{background:#e8f5ee;color:var(--card-strong)}
+.type-DATA{border-color:var(--card-data)!important}
+.type-DATA .card-type-tag{background:#e8f0fa;color:var(--card-data)}
+.type-HERRING{border-color:var(--card-herring)!important}
+.type-HERRING .card-type-tag{background:#fef6e0;color:#b8860b}
+.type-EMOTIONAL{border-color:var(--card-emotional)!important}
+.type-EMOTIONAL .card-type-tag{background:#fef0f0;color:var(--card-emotional)}
+
+/* CROSS EXAM */
+#screen-cross{background:var(--warm-bg);flex:1}
+.cross-body{max-width:900px;margin:0 auto;padding:24px}
+.argument-bar-wrap{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:20px;border:2px solid var(--navy)}
+.arg-label{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--navy);margin-bottom:8px}
+.arg-bar{height:16px;background:#eee;border-radius:8px;overflow:hidden}
+.arg-fill{height:100%;background:var(--win-green);border-radius:8px;transition:width 0.5s ease;width:0%}
+.presented-cards{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.mini-card{background:#fff;border-radius:10px;padding:12px;flex:1;min-width:200px;border:2px solid #eee;position:relative;transition:all 0.4s}
+.mini-card.accepted{border-color:var(--win-green);background:#f0f7f3}
+.mini-card.weak{border-color:var(--neutral-yellow);background:#fefbe8}
+.mini-card.rejected{border-color:var(--lose-red);background:#fef0f0}
+.mini-card-type{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.mini-card-text{font-size:12px;line-height:1.4;color:#555}
+.judge-reaction{background:#fff;border-radius:12px;padding:20px;border:2px solid var(--navy);margin-bottom:20px;display:none}
+.reaction-banner{display:inline-block;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;letter-spacing:1px;margin-bottom:12px}
+.reaction-banner.accepted{background:var(--win-green);color:#fff}
+.reaction-banner.weak{background:var(--neutral-yellow);color:var(--navy)}
+.reaction-banner.rejected{background:var(--lose-red);color:#fff}
+.waiting-cards{background:#fff;border-radius:12px;padding:20px;border:2px dashed #ddd;text-align:center}
+.waiting-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--navy);margin-bottom:12px}
+.cards-to-present{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.present-btn{background:var(--navy);color:var(--gold);border:none;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:'Lato',sans-serif}
+.present-btn:hover{background:#2a3d5e;transform:translateY(-2px)}
+.present-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+
+/* VERDICT */
+#screen-verdict{background:var(--warm-bg);flex:1}
+.verdict-body{max-width:700px;margin:0 auto;padding:40px 24px;text-align:center}
+.busted-stamp{font-family:'Playfair Display',serif;font-size:64px;font-weight:900;color:var(--win-green);border:6px solid var(--win-green);display:inline-block;padding:4px 20px;transform:rotate(-4deg);letter-spacing:4px;margin-bottom:24px;animation:stampIn 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes stampIn{0%{transform:rotate(-4deg) scale(2);opacity:0}100%{transform:rotate(-4deg) scale(1);opacity:1}}
+.retry-banner{font-family:'Playfair Display',serif;font-size:28px;color:var(--lose-red);margin-bottom:12px}
+.verdict-card{background:#fff;border-radius:16px;border:3px solid var(--navy);padding:28px;margin:24px auto;text-align:left}
+.myth-struck{font-size:15px;color:#999;text-decoration:line-through;margin-bottom:16px;font-style:italic;line-height:1.5}
+.truth-label{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--win-green);margin-bottom:6px;text-transform:uppercase}
+.truth-text{font-family:'Playfair Display',serif;font-size:16px;line-height:1.6;color:var(--navy)}
+.source-text{font-size:12px;color:#888;margin-top:12px;font-style:italic}
+.verdict-pts{font-size:22px;font-weight:700;color:var(--gold);margin:16px 0}
+.confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:200;overflow:hidden}
+.confetti-piece{position:absolute;width:10px;height:10px;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(-100px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* VAULT */
+#screen-vault{background:var(--warm-bg);flex:1}
+.vault-body{max-width:900px;margin:0 auto;padding:24px}
+.vault-title-wrap{text-align:center;margin-bottom:32px}
+.vault-title{font-family:'Playfair Display',serif;font-size:32px;color:var(--navy)}
+.vault-subtitle{color:#888;font-size:14px;margin-top:4px}
+.vault-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.vault-slot{background:#fff;border-radius:12px;border:2px solid #ddd;min-height:160px;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:14px;flex-direction:column;gap:8px}
+.vault-slot.filled{border-color:var(--win-green);cursor:pointer;align-items:flex-start;justify-content:flex-start;padding:16px;transition:all 0.2s}
+.vault-slot.filled:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(30,107,60,0.15)}
+.vault-slot-num{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.vault-slot-myth{font-size:13px;color:#999;text-decoration:line-through;margin:4px 0;line-height:1.4}
+.vault-slot-truth{font-size:12px;color:var(--win-green);line-height:1.4}
+.vault-empty-msg{text-align:center;color:#36px;font-size:26px;margin-bottom:8px}
+.vault-progress{text-align:center;margin-bottom:20px;font-size:15px;color:var(--navy)}
+.vault-progress strong{color:var(--gold);font-size:20px}
+
+/* FINAL CEREMONY */
+#screen-final{background:linear-gradient(160deg,var(--navy) 0%,#2a3d5e 100%);align-items:center;justify-content:center;text-align:center;color:#fff;padding:40px 20px;flex:1}
+.badge-wrap{margin:24px auto;width:140px;height:140px;position:relative}
+.badge-circle{width:140px;height:140px;border-radius:50%;background:rgba(201,168,76,0.15);border:4px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:56px;animation:badgePulse 2s ease infinite}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,0.4)}50%{box-shadow:0 0 0 20px rgba(201,168,76,0)}}
+.final-title{font-family:'Playfair Display',serif;font-size:36px;color:var(--gold);margin:16px 0 8px}
+.final-subtitle{color:rgba(255,255,255,0.7);font-size:16px;margin-bottom:24px}
+.judge-closing{background:rgba(255,255,255,0.08);border:1px solid rgba(201,168,76,0.3);border-radius:12px;padding:24px;max-width:560px;margin:24px auto;font-style:italic;font-size:16px;line-height:1.8;color:rgba(255,255,255,0.9)}
+.final-stats{display:flex;gap:20px;justify-content:center;margin:24px 0;flex-wrap:wrap}
+.stat-card{background:rgba(255,255,255,0.08);border-radius:12px;padding:16px 24px;min-width:120px}
+.stat-val{font-family:'Playfair Display',serif;font-size:32px;color:var(--gold);font-weight:700}
+.stat-label{font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px}
+.myth-free-scene{background:rgba(255,255,255,0.05);border-radius:16px;padding:20px;max-width:560px;margin:20px auto;font-size:14px;color:rgba(255,255,255,0.6);line-height:1.8}
+.myth-struck-list{list-style:none;text-align:left}
+.myth-struck-list li{text-decoration:line-through;color:rgba(255,255,255,0.4);margin:4px 0;font-size:13px}
+.myth-struck-list li::before{content:'✗ ';color:var(--lose-red)}
+
+/* PROGRESS BAR */
+.progress-bar{background:rgba(255,255,255,0.1);height:4px;width:100%}
+.progress-fill{height:100%;background:var(--gold);transition:width 0.5s ease}
+
+/* SAFE READ MODE */
+body.safe-read{--win-green:#1E6B3C}
+body.safe-read .myth-bubble{border-color:rgba(27,42,74,0.2);background:#f0f4fa}
+body.safe-read .myth-label{color:var(--navy)}
+body.safe-read .busted-stamp{animation:none}
+body.safe-read .confetti-container{display:none!important}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .courtroom-main{grid-template-columns:1fr}
+  .character-col{flex-direction:row;justify-content:space-around;padding:12px}
+  .cards-grid{grid-template-columns:repeat(2,1fr)}
+  .onboard-title{font-size:28px}
+  .busted-stamp{font-size:44px}
+}
+
+/* NOTIFICATION TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 24px;border-radius:30px;font-size:14px;z-index:300;animation:toastIn 0.3s ease;border:1px solid var(--gold)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* Loading bar colors for evidence cards */
+.card-front.type-STRONG{border-color:var(--card-strong)}
+.card-front.type-DATA{border-color:var(--card-data)}
+.card-front.type-HERRING{border-color:var(--card-herring)}
+.card-front.type-EMOTIONAL{border-color:var(--card-emotional)}
+</style>
+</head>
+<body>
+
+<!-- CONFETTI -->
+<div class="confetti-container" id="confetti-container"></div>
+
+<!-- HEADER (shown after onboard) -->
+<header class="tribunal-header" id="main-header" style="display:none">
+  <div class="tribunal-title">⚖ Court No. 7 — Science Tribunal</div>
+  <div class="header-stats">
+    <div class="pts-badge" id="header-pts">0 pts</div>
+    <button class="vault-btn" onclick="showVault()">📦 Vault (<span id="vault-count">0</span>/8)</button>
+    <label class="safe-read-toggle" title="Safe Read Mode — quieter version of the same content">
+      <span>Safe Read</span>
+      <div class="toggle-switch" id="safe-toggle" onclick="toggleSafeRead()"></div>
+    </label>
+  </div>
+</header>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progress-bar" style="display:none"><div class="progress-fill" id="progress-fill"></div></div>
+
+<!-- ==================== SCREEN: ONBOARDING ==================== -->
+<div class="screen active" id="screen-onboard">
+  <div style="max-width:600px;width:100%;margin:0 auto;padding:40px 20px">
+    <div class="court-crest"><div class="crest-circle">⚖</div></div>
+    <div class="court-number">Court No. 7</div>
+    <h1 class="onboard-title">The Truth Courtroom</h1>
+    <p class="onboard-subtitle">Science Tribunal — Class 7 Biology · Chapter 6: Adolescence</p>
+    <div class="judge-speech">
+      <span class="judge-label">👴 The Judge</span>
+      "Court No. 7 is now in session. Today, myths stand accused of spreading harm. You will defend the truth using only verified scientific evidence. Are you ready, Advocate?"
+    </div>
+    <div style="margin:20px 0">
+      <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:8px">Enter your name, Advocate:</p>
+      <input type="text" class="name-input" id="advocate-name" placeholder="Advocate Arya" maxlength="30">
+    </div>
+    <button class="btn-primary" onclick="startGame()">Enter the Courtroom →</button>
+    <br>
+    <p style="margin-top:20px;font-size:13px;color:rgba(255,255,255,0.4)">8 myth cases · Evidence-based play · NCERT Class 7 Biology</p>
+  </div>
+</div>
+
+<!-- ==================== SCREEN: CASES OVERVIEW ==================== -->
+<div class="screen" id="screen-cases">
+  <div class="cases-body">
+    <h2 class="stage-title">Stage 1 — Physical Changes</h2>
+    <div class="cases-grid" id="stage1-grid"></div>
+    <h2 class="stage-title">Stage 2 — Health & Behaviour</h2>
+    <div class="cases-grid" id="stage2-grid"></div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN: COURTROOM ==================== -->
+<div class="screen" id="screen-courtroom">
+  <div class="courtroom-body">
+    <div class="courtroom-stage">
+      <div class="judge-bench">
+        <div class="judge-avatar">👴</div>
+        <div>
+          <div class="judge-name">The Honourable Judge</div>
+          <div class="judge-speech-bubble" id="judge-opening-line">"The court is in session."</div>
+        </div>
+      </div>
+      <div class="courtroom-main">
+        <div class="character-col">
+          <div class="char-avatar prosecutor" id="prosecutor-avatar">🎭</div>
+          <div class="char-name">Myth Prosecutor</div>
+          <div class="char-role">Presenting the myth</div>
+        </div>
+        <div class="myth-display">
+          <div class="myth-bubble">
+            <div class="myth-label">⚠ Myth Presented</div>
+            <div class="myth-text" id="myth-text">Loading myth...</div>
+            <div class="myth-char-name" id="myth-char-name"></div>
+          </div>
+        </div>
+        <div class="character-col">
+          <div class="char-avatar arya">🧑‍⚖️</div>
+          <div class="char-name" id="arya-name-display">Advocate Arya</div>
+          <div class="char-role">Defence Counsel</div>
+        </div>
+      </div>
+      <div class="courtroom-footer">
+        <div class="attempt-indicator" id="attempt-indicator"></div>
+        <button class="btn-primary" onclick="goToEvidence()">Enter Evidence Room →</button>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #eee;font-size:13px;color:#888;text-align:center">
+      💡 You must choose exactly <strong>3 evidence cards</strong> from 6. Select wisely — the Judge only accepts scientific evidence.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN: EVIDENCE ROOM ==================== -->
+<div class="screen" id="screen-evidence">
+  <div class="evidence-body">
+    <div class="evidence-header">
+      <h2 class="evidence-title">📋 Evidence Room</h2>
+      <div class="evidence-rule">Flip all 6 cards · Select exactly 3 to take to court</div>
+    </div>
+    <div class="cards-grid" id="cards-grid"></div>
+    <div class="selection-bar">
+      <div class="selection-count">Selected: <span id="selected-count">0</span> / 3</div>
+      <button class="btn-to-court" id="btn-to-court" onclick="goToCross()">Take to Court →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN: CROSS EXAMINATION ==================== -->
+<div class="screen" id="screen-cross">
+  <div class="cross-body">
+    <div class="argument-bar-wrap">
+      <div class="arg-label">⚡ Argument Strength</div>
+      <div class="arg-bar"><div class="arg-fill" id="arg-fill"></div></div>
+    </div>
+    <div class="judge-reaction" id="judge-reaction">
+      <div class="reaction-banner" id="reaction-banner">Evidence Accepted</div>
+      <div class="judge-speech-bubble" style="background:#f9f9f9;border:1px solid #eee" id="judge-reaction-text"></div>
+    </div>
+    <div class="waiting-cards" id="waiting-cards">
+      <div class="waiting-title">Present Your Evidence</div>
+      <p style="font-size:14px;color:#888;margin-bottom:16px">Tap each card to present it to the court. The Judge will evaluate each piece of evidence.</p>
+      <div class="cards-to-present" id="cards-to-present"></div>
+    </div>
+    <div class="presented-cards" id="presented-cards"></div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN: VERDICT ==================== -->
+<div class="screen" id="screen-verdict">
+  <div class="verdict-body">
+    <div id="verdict-win-content" style="display:none">
+      <div class="busted-stamp">BUSTED</div>
+      <div class="verdict-pts" id="verdict-pts-display"></div>
+    </div>
+    <div id="verdict-lose-content" style="display:none">
+      <div class="retry-banner">⚖ Insufficient Evidence</div>
+    </div>
+    <div class="verdict-card" id="verdict-card">
+      <div class="myth-struck" id="verdict-myth"></div>
+      <div class="truth-label">✓ Scientific Truth</div>
+      <div class="truth-text" id="verdict-truth"></div>
+      <div class="source-text" id="verdict-source"></div>
+    </div>
+    <div id="verdict-win-btns" style="display:none;gap:12px;justify-content:center;display:none">
+      <button class="btn-primary" onclick="storeInVault()">Store in Vault →</button>
+    </div>
+    <div id="verdict-lose-btns" style="display:none">
+      <p style="margin-bottom:16px;color:#888;font-size:14px">Return to the Evidence Room and choose stronger scientific evidence.</p>
+      <button class="btn-primary" onclick="retryEvidence()">← Return to Evidence Room</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN: VAULT ==================== -->
+<div class="screen" id="screen-vault">
+  <div class="vault-body">
+    <div style="margin-bottom:16px"><button class="btn-secondary" onclick="showCases()">← Back to Cases</button></div>
+    <div class="vault-title-wrap">
+      <h2 class="vault-title">📦 Myth Vault</h2>
+      <div class="vault-subtitle">Your busted myths — stored as scientific truth</div>
+    </div>
+    <div class="vault-progress"><strong id="vault-progress-num">0</strong> / 8 myths busted</div>
+    <div class="vault-grid" id="vault-grid"></div>
+    <div id="vault-complete-msg" style="display:none;text-align:center;margin-top:32px">
+      <div style="font-size:48px;margin-bottom:12px">🏆</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:24px;color:var(--navy)">All 8 Myths Busted!</h3>
+      <button class="btn-primary" style="margin-top:16px" onclick="showFinal()">See Final Ceremony →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN: FINAL CEREMONY ==================== -->
+<div class="screen" id="screen-final">
+  <div style="max-width:600px;width:100%;margin:0 auto">
+    <div class="badge-wrap"><div class="badge-circle">🏛</div></div>
+    <h2 class="final-title">Champion of Science</h2>
+    <p class="final-subtitle" id="final-advocate-name">Advocate Arya</p>
+    <div class="judge-closing">
+      "All eight myths have been examined and found to have no scientific basis. Today, the Science Tribunal has served the truth. <span id="final-name-closing">Advocate Arya</span> — the court commends your defence. Go forth and carry the light of scientific thinking."
+    </div>
+    <div class="final-stats">
+      <div class="stat-card"><div class="stat-val" id="final-pts">0</div><div class="stat-label">Total Points</div></div>
+      <div class="stat-card"><div class="stat-val">8</div><div class="stat-label">Myths Busted</div></div>
+      <div class="stat-card"><div class="stat-val" id="final-badge">🏛</div><div class="stat-label">Badge Earned</div></div>
+    </div>
+    <div class="myth-free-scene">
+      <p style="color:rgba(255,255,255,0.5);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px">Myths Defeated</p>
+      <ul class="myth-struck-list" id="final-myth-list"></ul>
+    </div>
+    <button class="btn-primary" style="margin-top:24px" onclick="showCases()">Review Cases</button>
+  </div>
+</div>
+
+<script>
+const CASE_DATA = [
+  {
+    id:0,stage:1,
+    title:"Menstruation Myths",
+    mythStatement:"Menstruating girls are impure and must be isolated from the kitchen, temples, and daily activities.",
+    mythCharacterName:"Myth Character: Old Belief",
+    prosecutorEmoji:"🧓",
+    scientificTruth:"Menstruation is a completely natural biological process in which the uterine lining is shed. It has no connection to purity or impurity. There is no scientific basis for isolation or restriction during menstruation.",
+    sourceAttribution:"NCERT Curiosity Class 7, Chapter 6 (Section 6.2 — Breaking Myths about Menstruation)",
+    judgeOpeningLine:"Case 1 is called. The prosecution presents a myth about menstruation — a topic covered directly in your NCERT Chapter 6. Advocate, to the Evidence Room!",
+    cards:[
+      {id:"C1-1",type:"STRONG",text:"Menstruation is a natural biological process in which the uterine lining is shed every 28–30 days. It is not a disease or an impurity."},
+      {id:"C1-2",type:"STRONG",text:"The NCERT Class 7 Science textbook states: menstruation myths have no scientific basis and encouraging a scientific outlook promotes good reproductive health."},
+      {id:"C1-3",type:"DATA",text:"The World Health Organization classifies the menstrual cycle as a key indicator of good reproductive health in adolescent girls."},
+      {id:"C1-4",type:"HERRING",text:"Many communities have practised menstrual isolation for centuries. While the tradition is old, this does not make it scientifically valid."},
+      {id:"C1-5",type:"HERRING",text:"Some girls report feeling more comfortable resting during menstruation — but rest is a personal choice, not a restriction enforced by purity beliefs."},
+      {id:"C1-6",type:"EMOTIONAL",text:"It feels deeply unfair that girls face restrictions during their period. This is unjust and hurtful."}
+    ]
+  },
+  {
+    id:1,stage:1,
+    title:"Voice Change & Body Hair Myths",
+    mythStatement:"When a boy's voice suddenly becomes hoarse and hair starts growing on his face and body, something must be wrong with his health.",
+    mythCharacterName:"Myth Character: Ignorance",
+    prosecutorEmoji:"🕶",
+    scientificTruth:"Voice change is caused by the growth of the larynx (voice box) due to testosterone during puberty. Facial and body hair growth is a normal secondary sexual characteristic — a sign of healthy development, not illness.",
+    sourceAttribution:"NCERT Curiosity Class 7, Chapter 6 (Section 6.1 — Changes in Voice, Appearance of Hair)",
+    judgeOpeningLine:"Case 2 is called. The prosecution presents a myth about puberty changes in adolescent boys. Advocate, to the Evidence Room!",
+    cards:[
+      {id:"C2-1",type:"STRONG",text:"In adolescent boys, the larynx (voice box) grows due to increased testosterone levels. This causes the voice to become deeper — a completely normal sign of puberty."},
+      {id:"C2-2",type:"STRONG",text:"Facial and body hair growth in boys during puberty is a secondary sexual characteristic driven by testosterone. It is a normal part of biological development."},
+      {id:"C2-3",type:"DATA",text:"Puberty-related physical changes like voice change and hair growth typically occur between ages 10–19 and are documented as normal in all major medical literature."},
+      {id:"C2-4",type:"HERRING",text:"Some people visit doctors when voice changes occur — though this is usually for reassurance rather than treating an actual illness."},
+      {id:"C2-5",type:"HERRING",text:"Voice change can sometimes cause social embarrassment, which is understandable — but embarrassment is not evidence of illness."},
+      {id:"C2-6",type:"EMOTIONAL",text:"It must be scary for a boy to hear his voice suddenly crack. He deserves sympathy and reassurance."}
+    ]
+  },
+  {
+    id:2,stage:1,
+    title:"Acne & Skin Myths",
+    mythStatement:"Pimples and acne in teenagers are caused by eating oily food and not washing properly. It is a hygiene problem.",
+    mythCharacterName:"Myth Character: Social Judgement",
+    prosecutorEmoji:"🔍",
+    scientificTruth:"Acne is primarily caused by increased oily secretions from skin glands during adolescence due to hormonal changes — not solely by diet or cleanliness. Keeping skin clean helps but does not prevent hormone-driven acne entirely.",
+    sourceAttribution:"NCERT Curiosity Class 7, Chapter 6 (Section 6.1 — Changes in Facial Skin: Emergence of Pimples)",
+    judgeOpeningLine:"Case 3 is called. The prosecution presents a common myth about acne and adolescent skin. Advocate, prepare your evidence!",
+    cards:[
+      {id:"C3-1",type:"STRONG",text:"Acne occurs due to an increase in oily secretions from skin glands during adolescence. These secretions can clog skin pores and cause infections. This is a hormonal process, not a hygiene failure."},
+      {id:"C3-2",type:"STRONG",text:"Hormonal changes during puberty trigger the skin's sebaceous glands to produce more oil (sebum). This is the primary biological cause of adolescent acne, regardless of diet."},
+      {id:"C3-3",type:"DATA",text:"Dermatological research confirms that adolescent acne affects up to 85% of teenagers globally, across all diet types and hygiene levels, confirming its hormonal — not hygiene-based — origin."},
+      {id:"C3-4",type:"HERRING",text:"Eating very oily food can sometimes worsen existing acne in some individuals, but it is not the primary cause of acne in adolescents."},
+      {id:"C3-5",type:"HERRING",text:"Washing the face twice daily is recommended for adolescents — but this is to remove excess oil, not because acne is caused by being unclean."},
+      {id:"C3-6",type:"EMOTIONAL",text:"It is hurtful and unfair to shame teenagers for acne. Everyone deserves to feel confident in their skin."}
+    ]
+  },
+  {
+    id:3,stage:1,
+    title:"Girls & Sports Myths",
+    mythStatement:"Girls who develop muscle tone or play physically demanding sports during puberty are going against nature. Their bodies are not meant for that.",
+    mythCharacterName:"Myth Character: Tradition",
+    prosecutorEmoji:"🚫",
+    scientificTruth:"Physical activity during adolescence is essential for all genders. Muscle development in girls during puberty is normal and healthy. Regular exercise supports bone growth, stamina, and mental wellbeing.",
+    sourceAttribution:"NCERT Curiosity Class 7, Chapter 6 (Section 6.4.3 — Physical Activities)",
+    judgeOpeningLine:"Case 4 is called. The prosecution argues against girls participating in sports during puberty. Advocate, to the Evidence Room!",
+    cards:[
+      {id:"C4-1",type:"STRONG",text:"Regular physical activity during adolescence keeps the body and mind healthy, builds stamina, and boosts mood. This applies equally to all adolescents regardless of gender. (NCERT Ch.6, Sec 6.4.3)"},
+      {id:"C4-2",type:"STRONG",text:"Muscle development is a natural result of physical activity and growth hormone action during puberty. Girls developing muscle tone is a sign of healthy physical development, not abnormality."},
+      {id:"C4-3",type:"DATA",text:"WHO recommends that all adolescents aged 10–19 engage in at least 60 minutes of moderate-to-vigorous physical activity daily — with no gender-based restrictions."},
+      {id:"C4-4",type:"HERRING",text:"Some traditional sports have been culturally coded as 'for boys', but cultural norms are not the same as biological or scientific recommendations."},
+      {id:"C4-5",type:"HERRING",text:"Intense athletic training without proper nutrition can sometimes cause health issues in adolescents — but this applies to all genders equally."},
+      {id:"C4-6",type:"EMOTIONAL",text:"It is inspiring and beautiful to see girls break barriers in sports. They deserve the chance to compete and excel."}
+    ]
+  },
+  {
+    id:4,stage:2,
+    title:"Substance Abuse Myths",
+    mythStatement:"Trying a cigarette or alcohol just once is harmless. You can always stop whenever you want. It's not a big deal.",
+    mythCharacterName:"Myth Character: Peer Pressure",
+    prosecutorEmoji:"😏",
+    scientificTruth:"Addictive substances like tobacco and alcohol create strong neurological urges even after limited exposure — especially in adolescent brains, which are still developing. Someone who is addicted today might have started with just one time.",
+    sourceAttribution:"NCERT Curiosity Class 7, Chapter 6 (Section 6.4.5 — Avoiding Harmful Substances)",
+    judgeOpeningLine:"Case 5 is called. The prosecution presents a dangerous myth about substance use. Advocate, this case is critical — to the Evidence Room!",
+    cards:[
+      {id:"C5-1",type:"STRONG",text:"Addictive substances like tobacco, alcohol, and drugs create strong psychological urges that make stopping extremely difficult. This is called substance abuse. (NCERT Ch.6, Sec 6.4.5)"},
+      {id:"C5-2",type:"STRONG",text:"The adolescent brain is still developing and is significantly more vulnerable to addiction than the adult brain. Exposure during adolescence creates stronger and longer-lasting dependency patterns."},
+      {id:"C5-3",type:"DATA",text:"The Government of India's Nasha Mukt Bharat Abhiyaan focuses specifically on preventing substance abuse among early-age children and adolescents — recognising that early exposure dramatically increases addiction risk."},
+      {id:"C5-4",type:"HERRING",text:"Not everyone who tries tobacco or alcohol once becomes addicted — genetic and environmental factors play a role. However, this does not make the first try 'safe', especially for adolescents."},
+      {id:"C5-5",type:"HERRING",text:"Some cultures allow moderate alcohol use in adults during festivals. Adult cultural practices are not evidence that adolescent experimentation is safe."},
+      {id:"C5-6",type:"EMOTIONAL",text:"It is unfair for peers to pressure someone into trying harmful substances. Everyone deserves to make free choices without being bullied."}
+    ]
+  },
+  {
+    id:5,stage:2,
+    title:"Iron & Nutrition Myths",
+    mythStatement:"Special iron-rich foods like spinach and kidney beans are only for athletes or people who are visibly unwell. Normal girls in school don't need to worry about iron.",
+    mythCharacterName:"Myth Character: Nutritional Neglect",
+    prosecutorEmoji:"🙄",
+    scientificTruth:"Adolescent girls are especially at risk of iron deficiency due to menstruation. Iron is essential for blood formation. Iron-rich foods (spinach, kidney beans, dried fruits) are critical for adolescent health.",
+    sourceAttribution:"NCERT Curiosity Class 7, Chapter 6 (Section 6.4.1 — Meeting Nutritional Needs)",
+    judgeOpeningLine:"Case 6 is called. The prosecution presents a myth about nutrition for adolescent girls. Advocate, to the Evidence Room!",
+    cards:[
+      {id:"C6-1",type:"STRONG",text:"Adolescents — especially girls — may suffer from anaemia due to iron deficiency. Iron is essential for blood formation, and adolescent girls need adequate iron particularly due to blood loss during menstruation. (NCERT Ch.6, Sec 6.4.1)"},
+      {id:"C6-2",type:"STRONG",text:"Iron-rich foods like spinach, kidney beans, raisins, and figs are specifically recommended in the NCERT Class 7 textbook as essential nutritional sources for adolescents — not just for athletes."},
+      {id:"C6-3",type:"DATA",text:"The Government of India's Rashtriya Kishor Swasthya Karyakram (RKSK) specifically aims to improve adolescent health including addressing nutritional deficiencies like iron and Vitamin B12 in girls."},
+      {id:"C6-4",type:"HERRING",text:"Athletes do need extra iron due to their physical exertion — but this does not mean non-athletes have no iron requirements. Everyone has baseline iron needs."},
+      {id:"C6-5",type:"HERRING",text:"Taking iron supplements without medical advice can sometimes cause digestive issues — this is an argument for balanced diet intake, not for avoiding iron entirely."},
+      {id:"C6-6",type:"EMOTIONAL",text:"It is sad that so many girls are anaemic without knowing it. Girls deserve better nutrition education and support."}
+    ]
+  },
+  {
+    id:6,stage:2,
+    title:"Cyberbullying Myths",
+    mythStatement:"What happens online isn't real. Cyberbullying is just kids teasing each other on their phones — it has no real effect and doesn't need to be reported.",
+    mythCharacterName:"Myth Character: Dismissal",
+    prosecutorEmoji:"📱",
+    scientificTruth:"Cyberbullying involves using digital devices to harass others through misleading messages, false rumours, or sharing personal information without consent. It has proven psychological effects including anxiety and depression.",
+    sourceAttribution:"NCERT Curiosity Class 7, Chapter 6 (Section 6.4.4 — Balanced Social Life; Cyberbullying)",
+    judgeOpeningLine:"Case 7 is called. The prosecution dismisses the serious harm of cyberbullying. Advocate, build a strong case!",
+    cards:[
+      {id:"C7-1",type:"STRONG",text:"Cyberbullying involves using phones, computers, or online platforms to harass others by sending misleading messages, spreading false rumours, or sharing personal information without consent. It causes real psychological harm. (NCERT Ch.6, Sec 6.4.4)"},
+      {id:"C7-2",type:"STRONG",text:"Research in adolescent psychology confirms that cyberbullying is associated with significant increases in anxiety, depression, and reduced self-esteem in young people — making it as harmful as in-person bullying."},
+      {id:"C7-3",type:"DATA",text:"UNICEF reports that 1 in 3 young people in 30 countries has experienced cyberbullying. Educational bodies worldwide recommend reporting all cyberbullying incidents to trusted adults and school authorities."},
+      {id:"C7-4",type:"HERRING",text:"Some online teasing between close friends is harmless and consensual — but this is fundamentally different from unwanted harassment of individuals without consent."},
+      {id:"C7-5",type:"HERRING",text:"Some children do exaggerate minor online incidents — but this does not invalidate the significant harm caused by genuine cyberbullying, nor does it justify dismissal."},
+      {id:"C7-6",type:"EMOTIONAL",text:"It is heartbreaking to see young people suffer alone because adults dismiss their online experiences as trivial."}
+    ]
+  },
+  {
+    id:7,stage:2,
+    title:"Emotional Changes Myths",
+    mythStatement:"Teenagers who cry easily, feel low for no reason, or have sudden bursts of emotion are just being dramatic. They should control themselves and grow up.",
+    mythCharacterName:"Myth Character: Dismissive Elder",
+    prosecutorEmoji:"🙄",
+    scientificTruth:"Emotional and behavioural changes in adolescents — including mood swings and increased sensitivity — are caused by shifting hormone levels. They are a normal, documented part of adolescent development and not a choice or character flaw.",
+    sourceAttribution:"NCERT Curiosity Class 7, Chapter 6 (Section 6.3 — Emotional and Behavioural Changes; Section 6.5 — Hormones)",
+    judgeOpeningLine:"Case 8 is called. The prosecution dismisses adolescent emotional experiences as mere 'drama'. Advocate, defend the science of adolescent wellbeing!",
+    cards:[
+      {id:"C8-1",type:"STRONG",text:"Emotional changes like mood swings and increased sensitivity during adolescence are driven by fluctuating hormone levels — particularly changes in serotonin, adrenaline, and reproductive hormones. They are biological, not behavioural flaws. (NCERT Ch.6, Sec 6.3+6.5)"},
+      {id:"C8-2",type:"STRONG",text:"Adolescence is marked by stronger emotions than childhood. These emotions influence behaviour — including increased empathy, social involvement, and creativity — making emotional development an important and positive part of growing up."},
+      {id:"C8-3",type:"DATA",text:"Neuroscience research confirms that the prefrontal cortex — the brain region governing emotional regulation — is not fully developed until the mid-20s. Adolescent emotional intensity is a neurological reality, not a choice."},
+      {id:"C8-4",type:"HERRING",text:"Some adolescents do use emotional expression to seek attention — but this social behaviour doesn't invalidate the underlying biological reality of hormonally-driven mood variation in all adolescents."},
+      {id:"C8-5",type:"HERRING",text:"Learning emotional regulation skills is valuable and recommended for adolescents — but the need for those skills acknowledges that emotions are real and strong, not that they are invented."},
+      {id:"C8-6",type:"EMOTIONAL",text:"It is cruel and invalidating to dismiss a young person's real emotional pain. Everyone deserves to be heard and taken seriously."}
+    ]
+  }
+];
+
+const CARD_TYPE_META = {
+  STRONG:{label:"Strong Fact",icon:"✓",color:"var(--card-strong)"},
+  DATA:{label:"Scientific Data",icon:"📊",color:"var(--card-data)"},
+  HERRING:{label:"Think Carefully",icon:"⚠",color:"var(--card-herring)"},
+  EMOTIONAL:{label:"Emotional Appeal",icon:"💭",color:"var(--card-emotional)"}
+};
+
+const JUDGE_REACTIONS = {
+  STRONG:{text:"The court accepts this evidence. It is scientifically sound.",banner:"Evidence Accepted ✓",cls:"accepted"},
+  DATA:{text:"The court accepts this evidence. It is scientifically sound.",banner:"Evidence Accepted ✓",cls:"accepted"},
+  HERRING:{text:"The court notes this evidence. It is not without merit, but it is not conclusive.",banner:"Evidence Noted — Weak",cls:"weak"},
+  EMOTIONAL:{text:"This court deals in science, not sentiment. This evidence is rejected.",banner:"Evidence Rejected — Not Scientific ✗",cls:"rejected"}
+};
+
+let GS = {
+  safeReadMode:false,
+  advocateName:"Advocate Arya",
+  currentCase:null,
+  caseStates:Array(8).fill(null).map(()=>({won:false,attempts:0,selectedCardIds:[],pointsEarned:0})),
+  totalPoints:0,
+  vaultCards:[],
+  selectedCards:[],
+  shuffledCards:[],
+  presentedResults:[],
+  argStrength:0
+};
+
+function shuffle(arr){
+  let a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const showHeader=['cases','courtroom','evidence','cross','verdict','vault','final'].includes(id);
+  document.getElementById('main-header').style.display=showHeader?'flex':'none';
+  document.getElementById('progress-bar').style.display=showHeader?'block':'none';
+  updateHeader();
+  window.scrollTo(0,0);
+}
+
+function updateHeader(){
+  document.getElementById('header-pts').textContent=GS.totalPoints+' pts';
+  document.getElementById('vault-count').textContent=GS.vaultCards.length;
+  const pct=(GS.vaultCards.length/8)*100;
+  document.getElementById('progress-fill').style.width=pct+'%';
+}
+
+function startGame(){
+  const name=document.getElementById('advocate-name').value.trim()||'Advocate Arya';
+  GS.advocateName=name;
+  showScreen('cases');
+  renderCasesGrid();
+}
+
+function renderCasesGrid(){
+  ['stage1-grid','stage2-grid'].forEach((gid,si)=>{
+    const grid=document.getElementById(gid);
+    grid.innerHTML='';
+    CASE_DATA.filter(c=>c.stage===si+1).forEach(c=>{
+      const state=GS.caseStates[c.id];
+      const isFirst=c.id===0;
+      const prevWon=c.id===0||GS.caseStates[c.id-1].won;
+      const unlocked=prevWon||state.won;
+      const won=state.won;
+      const div=document.createElement('div');
+      div.className='case-card '+(won?'won':unlocked?'unlocked':'locked');
+      div.innerHTML=`<div class="case-num">Case ${c.id+1}</div>
+        <div class="case-title">${c.title}</div>
+        <div class="case-pts">${state.won?'✓ '+state.pointsEarned+' pts':'30 pts available'}</div>
+        <div class="case-status">${won?'✅':unlocked?'':'🔒'}</div>`;
+      if(unlocked&&!won)div.onclick=()=>openCase(c.id);
+      else if(won)div.onclick=()=>openCase(c.id);
+      grid.appendChild(div);
+    });
+  });
+}
+
+function openCase(caseId){
+  GS.currentCase=caseId;
+  const c=CASE_DATA[caseId];
+  document.getElementById('judge-opening-line').textContent='"'+c.judgeOpeningLine+'"';
+  document.getElementById('myth-text').textContent=c.mythStatement;
+  document.getElementById('myth-char-name').textContent=c.mythCharacterName;
+  document.getElementById('prosecutor-avatar').textContent=c.prosecutorEmoji;
+  document.getElementById('arya-name-display').textContent=GS.advocateName;
+  const att=GS.caseStates[caseId].attempts;
+  document.getElementById('attempt-indicator').textContent=att>0?`Attempt ${att+1}`:'';
+  showScreen('courtroom');
+}
+
+function goToEvidence(){
+  GS.selectedCards=[];
+  const c=CASE_DATA[GS.currentCase];
+  GS.shuffledCards=shuffle(c.cards);
+  renderEvidenceRoom();
+  showScreen('evidence');
+}
+
+function renderEvidenceRoom(){
+  const grid=document.getElementById('cards-grid');
+  grid.innerHTML='';
+  const att=GS.caseStates[GS.currentCase].attempts;
+  const autoReveal=att>=3;
+  const hint=att>0?GS.caseStates[GS.currentCase].selectedCardIds:[];
+  
+  GS.shuffledCards.forEach((card,i)=>{
+    const div=document.createElement('div');
+    div.className='evidence-card';
+    div.id='ecard-'+card.id;
+    const meta=CARD_TYPE_META[card.type];
+    
+    const isAutoCorrect=autoReveal&&(card.type==='STRONG'||card.type==='DATA');
+    
+    let selectBtnHtml='';
+    if(!autoReveal){
+      selectBtnHtml=`<button class="card-select-btn" style="background:var(--navy);color:#fff;" onclick="toggleSelect('${card.id}',event)">Select</button>`;
+    }
+    
+    div.innerHTML=`<div class="card-inner">
+      <div class="card-back">
+        <div class="card-back-num">${i+1}</div>
+        <div class="card-back-hint">Tap to flip</div>
+      </div>
+      <div class="card-front type-${card.type}" id="cfront-${card.id}">
+        <div class="card-type-tag" style="background:${meta.color}22;color:${meta.color};border:1px solid ${meta.color}44">
+          <span>${meta.icon}</span><span>${meta.label}</span>
+        </div>
+        <div class="card-text">${card.text}</div>
+        ${selectBtnHtml}
+      </div>
+    </div>`;
+    
+    div.addEventListener('click',function(e){
+      if(e.target.classList.contains('card-select-btn'))return;
+      if(!div.classList.contains('flipped'))div.classList.add('flipped');
+    });
+    
+    if(autoReveal){
+      div.classList.add('flipped');
+      if(isAutoCorrect){
+        div.classList.add('selected');
+        if(!GS.selectedCards.includes(card.id))GS.selectedCards.push(card.id);
+      }
+    }
+    
+    grid.appendChild(div);
+  });
+  
+  updateSelectionBar();
+}
+
+function toggleSelect(cardId,e){
+  e.stopPropagation();
+  const idx=GS.selectedCards.indexOf(cardId);
+  const ecard=document.getElementById('ecard-'+cardId);
+  if(idx===-1){
+    if(GS.selectedCards.length>=3){toast("You can only select 3 cards!");return;}
+    GS.selectedCards.push(cardId);
+    ecard.classList.add('selected');
+    ecard.querySelector('.card-select-btn').textContent='✓ Selected';
+    ecard.querySelector('.card-select-btn').style.background=var_green();
+  } else {
+    GS.selectedCards.splice(idx,1);
+    ecard.classList.remove('selected');
+    ecard.querySelector('.card-select-btn').textContent='Select';
+    ecard.querySelector('.card-select-btn').style.background='var(--navy)';
+  }
+  updateSelectionBar();
+}
+
+function var_green(){return'var(--win-green)'}
+
+function updateSelectionBar(){
+  document.getElementById('selected-count').textContent=GS.selectedCards.length;
+  const btn=document.getElementById('btn-to-court');
+  if(GS.selectedCards.length===3)btn.classList.add('active');
+  else btn.classList.remove('active');
+}
+
+function goToCross(){
+  if(GS.selectedCards.length!==3){toast("Select exactly 3 cards first!");return;}
+  GS.presentedResults=[];
+  GS.argStrength=0;
+  document.getElementById('arg-fill').style.width='0%';
+  document.getElementById('judge-reaction').style.display='none';
+  document.getElementById('presented-cards').innerHTML='';
+  
+  const c=CASE_DATA[GS.currentCase];
+  const cardsToShow=GS.selectedCards.map(id=>c.cards.find(card=>card.id===id));
+  
+  const container=document.getElementById('cards-to-present');
+  container.innerHTML='';
+  cardsToShow.forEach((card,i)=>{
+    const btn=document.createElement('button');
+    btn.className='present-btn';
+    btn.id='present-btn-'+card.id;
+    btn.textContent=`Present Card ${i+1}`;
+    btn.onclick=()=>presentCard(card.id);
+    container.appendChild(btn);
+  });
+  
+  showScreen('cross');
+}
+
+let presentQueue=[];
+function presentCard(cardId){
+  const c=CASE_DATA[GS.currentCase];
+  const card=c.cards.find(x=>x.id===cardId);
+  const reaction=JUDGE_REACTIONS[card.type];
+  
+  document.getElementById('present-btn-'+cardId).disabled=true;
+  document.getElementById('present-btn-'+cardId).style.opacity='0.4';
+  
+  const reactionDiv=document.getElementById('judge-reaction');
+  reactionDiv.style.display='block';
+  const banner=document.getElementById('reaction-banner');
+  banner.textContent=reaction.banner;
+  banner.className='reaction-banner '+reaction.cls;
+  document.getElementById('judge-reaction-text').textContent='"'+reaction.text+'"';
+  
+  if(card.type==='STRONG'||card.type==='DATA')GS.argStrength+=40;
+  else if(card.type==='HERRING')GS.argStrength+=15;
+  
+  const fill=Math.min(GS.argStrength,100);
+  document.getElementById('arg-fill').style.width=fill+'%';
+  document.getElementById('arg-fill').style.background=
+    fill>=70?'var(--win-green)':fill>=40?'var(--neutral-yellow)':'var(--lose-red)';
+  
+  const pCards=document.getElementById('presented-cards');
+  const mini=document.createElement('div');
+  mini.className='mini-card '+reaction.cls;
+  mini.innerHTML=`<div class="mini-card-type" style="color:${CARD_TYPE_META[card.type].color}">${CARD_TYPE_META[card.type].label}</div>
+    <div class="mini-card-text">${card.text.substring(0,120)}${card.text.length>120?'...':''}</div>`;
+  pCards.appendChild(mini);
+  
+  GS.presentedResults.push({cardId,type:card.type});
+  
+  if(GS.presentedResults.length===3){
+    setTimeout(()=>deliverVerdict(),800);
+  }
+  
+  reactionDiv.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function deliverVerdict(){
+  const strongCount=GS.presentedResults.filter(r=>r.type==='STRONG'||r.type==='DATA').length;
+  const hasEmotional=GS.presentedResults.some(r=>r.type==='EMOTIONAL');
+  const win=strongCount>=2&&!hasEmotional;
+  const c=CASE_DATA[GS.currentCase];
+  const state=GS.caseStates[GS.currentCase];
+  
+  document.getElementById('verdict-myth').textContent=c.mythStatement;
+  document.getElementById('verdict-truth').textContent=c.scientificTruth;
+  document.getElementById('verdict-source').textContent='Source: '+c.sourceAttribution;
+  
+  if(win){
+    let pts=state.attempts===0?30:state.attempts===1?20:state.attempts===2?10:5;
+    state.won=true;
+    state.pointsEarned=pts;
+    GS.totalPoints+=pts;
+    
+    document.getElementById('verdict-win-content').style.display='block';
+    document.getElementById('verdict-lose-content').style.display='none';
+    document.getElementById('verdict-pts-display').textContent='+'+pts+' pts awarded!';
+    document.getElementById('verdict-win-btns').style.display='flex';
+    document.getElementById('verdict-lose-btns').style.display='none';
+    
+    if(!GS.safeReadMode)launchConfetti();
+  } else {
+    state.attempts++;
+    state.selectedCardIds=GS.selectedCards;
+    document.getElementById('verdict-win-content').style.display='none';
+    document.getElementById('verdict-lose-content').style.display='block';
+    document.getElementById('verdict-win-btns').style.display='none';
+    document.getElementById('verdict-lose-btns').style.display='block';
+  }
+  
+  showScreen('verdict');
+  updateHeader();
+}
+
+function storeInVault(){
+  const cid=GS.currentCase;
+  if(!GS.vaultCards.includes(cid))GS.vaultCards.push(cid);
+  checkStageBonus();
+  updateHeader();
+  
+  if(GS.vaultCards.length===8){
+    showFinal();
+  } else {
+    showCases();
+  }
+}
+
+function checkStageBonus(){
+  const s1=CASE_DATA.filter(c=>c.stage===1).every(c=>GS.caseStates[c.id].won&&GS.caseStates[c.id].attempts===0);
+  const s2=CASE_DATA.filter(c=>c.stage===2).every(c=>GS.caseStates[c.id].won&&GS.caseStates[c.id].attempts===0);
+  if(s1&&!GS.stage1Bonus){GS.stage1Bonus=true;GS.totalPoints+=20;toast("🏆 Stage 1 Perfect Bonus! +20 pts");}
+  if(s2&&!GS.stage2Bonus){GS.stage2Bonus=true;GS.totalPoints+=20;toast("🏆 Stage 2 Perfect Bonus! +20 pts");}
+}
+
+function retryEvidence(){
+  goToEvidence();
+}
+
+function showCases(){
+  renderCasesGrid();
+  showScreen('cases');
+}
+
+function showVault(){
+  renderVault();
+  showScreen('vault');
+}
+
+function renderVault(){
+  const grid=document.getElementById('vault-grid');
+  grid.innerHTML='';
+  document.getElementById('vault-progress-num').textContent=GS.vaultCards.length;
+  
+  CASE_DATA.forEach(c=>{
+    const filled=GS.vaultCards.includes(c.id);
+    const div=document.createElement('div');
+    div.className='vault-slot '+(filled?'filled':'');
+    if(filled){
+      div.innerHTML=`<div class="vault-slot-num">Case ${c.id+1} — Busted ✓</div>
+        <div class="vault-slot-myth">${c.mythStatement.substring(0,80)}...</div>
+        <div class="vault-slot-truth">${c.scientificTruth.substring(0,100)}...</div>`;
+    } else {
+      div.innerHTML=`<div style="font-size:32px">❓</div><div>Case ${c.id+1} — Not yet solved</div>`;
+    }
+    grid.appendChild(div);
+  });
+  
+  document.getElementById('vault-complete-msg').style.display=GS.vaultCards.length===8?'block':'none';
+}
+
+function showFinal(){
+  if(!GS.safeReadMode)launchConfetti();
+  document.getElementById('final-pts').textContent=GS.totalPoints;
+  document.getElementById('final-advocate-name').textContent=GS.advocateName;
+  document.getElementById('final-name-closing').textContent=GS.advocateName;
+  
+  const badge=GS.totalPoints>=280?'🏛 Champion of Science':GS.totalPoints>=180?'⚖ Truth Defender':GS.totalPoints>=140?'🔬 Evidence Expert':'📋 Rising Advocate';
+  document.getElementById('final-badge').textContent=badge.split(' ')[0];
+  
+  const list=document.getElementById('final-myth-list');
+  list.innerHTML='';
+  CASE_DATA.forEach(c=>{
+    const li=document.createElement('li');
+    li.textContent=c.mythStatement.substring(0,70)+'...';
+    list.appendChild(li);
+  });
+  
+  showScreen('final');
+}
+
+function toggleSafeRead(){
+  GS.safeReadMode=!GS.safeReadMode;
+  document.getElementById('safe-toggle').classList.toggle('on',GS.safeReadMode);
+  document.body.classList.toggle('safe-read',GS.safeReadMode);
+  toast(GS.safeReadMode?'Safe Read Mode on — quieter experience':'Safe Read Mode off');
+}
+
+function launchConfetti(){
+  const container=document.getElementById('confetti-container');
+  container.innerHTML='';
+  const colors=['#C9A84C','#1E6B3C','#1B2A4A','#B22222','#F5ECD7','#1B5E9B'];
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    const size=Math.random()*10+5;
+    p.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${Math.random()*2+2}s;animation-delay:${Math.random()*0.5}s`;
+    container.appendChild(p);
+  }
+  setTimeout(()=>container.innerHTML='',4000);
+}
+
+let toastTimer=null;
+function toast(msg){
+  const existing=document.querySelector('.toast');
+  if(existing)existing.remove();
+  if(toastTimer)clearTimeout(toastTimer);
+  const t=document.createElement('div');
+  t.className='toast';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  toastTimer=setTimeout(()=>t.remove(),2500);
+}
+</script>
+</body>
+</html>
